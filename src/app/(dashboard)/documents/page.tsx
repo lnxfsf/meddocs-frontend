@@ -1,4 +1,6 @@
 import { getDocuments } from "@/lib/documents";
+import DocumentUpload from "@/components/DocumentUpload";
+
 
 export default async function DocumentsPage() {
   const data = await getDocuments();
@@ -12,6 +14,10 @@ export default async function DocumentsPage() {
         <p className="mt-2 text-slate-500">
           Manage and analyze your medical documents.
         </p>
+      </div>
+
+      <div className="mb-6">
+        <DocumentUpload />
       </div>
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
