@@ -1,6 +1,8 @@
 import { getDocuments } from "@/lib/documents";
 import DocumentUpload from "@/components/DocumentUpload";
 import ProcessButton from "@/components/ProcessButton";
+import Link from "next/link";
+
 
 export default async function DocumentsPage() {
   const data = await getDocuments();
@@ -62,7 +64,12 @@ export default async function DocumentsPage() {
                 {data.documents.map((document) => (
                   <tr key={document.id}>
                     <td className="px-5 py-4 font-medium text-slate-900">
-                      {document.filename}
+                      <Link
+                        href={`/documents/${document.id}`}
+                        className="hover:underline"
+                      >
+                        {document.filename}
+                      </Link>
                     </td>
 
                     <td className="px-5 py-4 text-slate-600">
