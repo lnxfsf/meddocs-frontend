@@ -1,6 +1,6 @@
 import { getDocuments } from "@/lib/documents";
 import DocumentUpload from "@/components/DocumentUpload";
-
+import ProcessButton from "@/components/ProcessButton";
 
 export default async function DocumentsPage() {
   const data = await getDocuments();
@@ -53,6 +53,8 @@ export default async function DocumentsPage() {
                   <th className="px-5 py-3 font-medium">Pages</th>
                   <th className="px-5 py-3 font-medium">Status</th>
                   <th className="px-5 py-3 font-medium">Date</th>
+                  <th className="px-5 py-3 font-medium">Action</th>
+
                 </tr>
               </thead>
 
@@ -79,6 +81,13 @@ export default async function DocumentsPage() {
 
                     <td className="px-5 py-4 text-slate-600">
                       {new Date(document.created_at).toLocaleDateString("en-GB")}
+                    </td>
+
+                    <td className="px-5 py-4">
+                      <ProcessButton
+                        documentId={document.id}
+                        status={document.status}
+                      />
                     </td>
                   </tr>
                 ))}
