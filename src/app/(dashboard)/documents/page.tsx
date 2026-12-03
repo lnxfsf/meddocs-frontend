@@ -4,8 +4,25 @@ import ProcessButton from "@/components/ProcessButton";
 import Link from "next/link";
 
 
-export default async function DocumentsPage() {
-  const data = await getDocuments();
+export default async function DocumentsPage({searchParams}: {
+  searchParams: Promise<{
+    search?: string;
+    document_type?: string;
+    status?: string;
+    skip?: string;
+  }>;
+}) {
+
+  const params = await searchParams;
+
+
+  const data = await getDocuments({
+    search: params.search ?? "",
+    document_type: params.document_type ?? "",
+    status: params.status ?? "",
+    skip: Number(params.skip ?? 0),
+    limit: 20,
+  });
 
   return (
     <div>

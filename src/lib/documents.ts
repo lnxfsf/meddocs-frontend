@@ -35,8 +35,18 @@ export type DocumentDetails = Document & {
   } | null;
 };
 
+export type DocumentFilters = {
+  search?: string;
+  document_type?: string;
+  status?: string;
+  skip?: number;
+  limit?: number;
+};
 
-export async function getDocuments(): Promise<DocumentsResponse> {
+
+export async function getDocuments(
+    filters: DocumentFilters = {}
+): Promise<DocumentsResponse> {
   const cookieStore = await cookies();
   const token = cookieStore.get("access_token")?.value;
 
@@ -44,8 +54,27 @@ export async function getDocuments(): Promise<DocumentsResponse> {
     throw new Error("Not authenticated");
   }
 
+  const params = new URLSearchParams();
+
+  params.set("skip", String(filters.skip ?? 0));
+  params.set("limit", String(filters.limit ?? 20));
+
+  if (filters.search) {
+    params.set("search", filters.search);
+  }
+
+  if (filters.document_type) {
+    params.set("document_type", filters.document_type);
+  }
+
+  if (filters.status) {
+    params.set("status", filters.status);
+  }
+
+
+  
   const response = await fetch(
-    `${process.env.FASTAPI_URL}/documents?skip=0&limit=20`,
+    `${process.env.FASTAPI_URL}/documents?${params.toString()}`,
     {
       headers: {
         Authorization: `Bearer ${token}`,
