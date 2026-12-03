@@ -1,6 +1,7 @@
 import Sidebar from "@/components/Sidebar";
 import { requireAuth } from "@/lib/auth";
 
+
 export default async function DashboardLayout({
   children,
 }: Readonly<{

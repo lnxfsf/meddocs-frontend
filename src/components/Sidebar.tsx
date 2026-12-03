@@ -1,4 +1,6 @@
 import Link from "next/link";
+import LogoutButton from "./LogoutButton";
+
 
 const navigation = [
   { name: "Dashboard", href: "/" },
@@ -32,11 +34,13 @@ export default function Sidebar() {
 
       <div className="mt-auto border-t border-slate-200 pt-5">
         <p className="text-sm font-medium text-slate-800">
-          Demo User
+          MedDocs User
         </p>
         <p className="text-xs text-slate-500">
-          demo@meddocsai.com
+          Your workspace
         </p>
+
+        <LogoutButton />
       </div>
     </aside>
   );
