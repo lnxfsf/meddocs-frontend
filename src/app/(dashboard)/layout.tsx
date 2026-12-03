@@ -7,11 +7,11 @@ export default async function DashboardLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  await requireAuth();
+  const user = await requireAuth();
 
   return (
     <div className="flex min-h-screen">
-      <Sidebar />
+      <Sidebar email={user.email}/>
 
       <main className="min-w-0 flex-1 p-8">
         {children}

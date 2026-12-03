@@ -1,7 +1,9 @@
 import Link from "next/link";
 import LogoutButton from "./LogoutButton";
 
-
+type SidebarProps = {
+  email: string;
+};
 const navigation = [
   { name: "Dashboard", href: "/" },
   { name: "Documents", href: "/documents" },
@@ -9,7 +11,7 @@ const navigation = [
   { name: "Settings", href: "/settings" },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ email }: SidebarProps) {
   return (
     <aside className="flex h-screen w-64 flex-col border-r border-slate-200 bg-white p-6">
       <h1 className="text-2xl font-bold text-blue-700">
@@ -34,7 +36,7 @@ export default function Sidebar() {
 
       <div className="mt-auto border-t border-slate-200 pt-5">
         <p className="text-sm font-medium text-slate-800">
-          MedDocs User
+          {email}
         </p>
         <p className="text-xs text-slate-500">
           Your workspace
