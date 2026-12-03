@@ -1,69 +1,109 @@
-import Image from "next/image";
+const stats = [
+  { title: "Total Documents", value: "128", change: "+12 this month" },
+  { title: "Processed Documents", value: "96", change: "75% completion" },
+  { title: "AI Analyses", value: "84", change: "+8 this week" },
+];
+
+const recentDocuments = [
+  { name: "Blood Test Report.pdf", type: "Laboratory Report", date: "Dec 02, 2026", status: "Processed" },
+  { name: "Discharge Summary.pdf", type: "Medical Report", date: "Dec 01, 2026", status: "Processed" },
+  { name: "Prescription.pdf", type: "Prescription", date: "Nov 29, 2026", status: "Pending" },
+  { name: "MRI Results.pdf", type: "Imaging Report", date: "Nov 28, 2026", status: "Processed" },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="space-y-8">
+      {/* Page Header */}
+      <div>
+        <h1 className="text-3xl font-bold text-slate-900">
+          Dashboard
+        </h1>
+        <p className="mt-2 text-slate-500">
+          Welcome back! Here is an overview of your medical documents.
+        </p>
+      </div>
+
+      {/* Statistics */}
+      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        {stats.map((stat) => (
+          <div
+            key={stat.title}
+            className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
+            <p className="text-sm font-medium text-slate-500">
+              {stat.title}
+            </p>
+            <p className="mt-3 text-3xl font-bold text-slate-900">
+              {stat.value}
+            </p>
+            <p className="mt-2 text-sm text-emerald-600">
+              {stat.change}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* Recent Documents */}
+      <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-200 p-6">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Recent Documents
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Your recently uploaded medical documents
+            </p>
+          </div>
+
           <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/documents"
+            className="text-sm font-medium text-blue-600 hover:text-blue-700"
           >
-            Documentation
+            View all
           </a>
         </div>
-      </main>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 text-slate-500">
+              <tr>
+                <th className="px-6 py-4 font-medium">Document</th>
+                <th className="px-6 py-4 font-medium">Type</th>
+                <th className="px-6 py-4 font-medium">Date</th>
+                <th className="px-6 py-4 font-medium">Status</th>
+              </tr>
+            </thead>
+
+            <tbody className="divide-y divide-slate-100">
+              {recentDocuments.map((document) => (
+                <tr key={document.name}>
+                  <td className="px-6 py-4 font-medium text-slate-800">
+                    {document.name}
+                  </td>
+                  <td className="px-6 py-4 text-slate-500">
+                    {document.type}
+                  </td>
+                  <td className="px-6 py-4 text-slate-500">
+                    {document.date}
+                  </td>
+                  <td className="px-6 py-4">
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-medium ${
+                        document.status === "Processed"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-amber-50 text-amber-700"
+                      }`}
+                    >
+                      {document.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }
