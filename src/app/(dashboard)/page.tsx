@@ -185,73 +185,139 @@ export default async function Home() {
         </div>
       </section>
 
+      
+      {/* Activity Timeline */}
       <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-200 p-6">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Recent Activity
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Latest actions performed in your account
-          </p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">
+                Recent Activity
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Latest actions performed in your account
+              </p>
+            </div>
+
+            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+              {activitiesResponse.total} activities
+            </span>
+          </div>
         </div>
 
-        <div className="divide-y divide-slate-100">
-          {activitiesResponse.activities.map((activity) => {
-            const icon =
-              activity.category === "documents"
-                ? "📄"
-                : activity.category === "processing"
-                  ? "⚙️"
-                  : activity.category === "ai"
-                    ? "🤖"
-                    : activity.category === "authentication"
-                      ? "🔐"
-                      : "📌";
+        <div className="p-6">
+          {activitiesResponse.activities.length > 0 ? (
+            <div>
+              {activitiesResponse.activities.map((activity, index) => {
+                const failed = activity.action.includes("failed");
+                const completed = activity.action === "completed";
 
-            const content = (
-              <div className="flex items-start gap-4 p-5 transition-colors hover:bg-slate-50">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-lg">
-                  {icon}
-                </div>
+                const icon =
+                  failed
+                    ? "!"
+                    : activity.category === "documents"
+                      ? "📄"
+                      : activity.category === "processing"
+                        ? completed ? "✓" : "⚙"
+                        : activity.category === "ai"
+                          ? "✦"
+                          : activity.category === "authentication"
+                            ? "🔐"
+                            : "•";
 
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-slate-800">
-                    {activity.description}
-                  </p>
+                const iconColor = failed
+                  ? "bg-red-100 text-red-600 ring-red-200"
+                  : completed
+                    ? "bg-emerald-100 text-emerald-600 ring-emerald-200"
+                    : "bg-blue-100 text-blue-600 ring-blue-200";
 
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <span className="capitalize">
-                      {activity.category}
-                    </span>
-                    <span>·</span>
-                    <span>
-                      {new Date(activity.created_at).toLocaleString("en-GB")}
-                    </span>
+                const eventTitle = failed
+                  ? "Operation failed"
+                  : completed
+                    ? "Operation completed"
+                    : activity.action === "started"
+                      ? "Processing started"
+                      : activity.action === "upload"
+                        ? "Document uploaded"
+                        : activity.action;
+
+                const content = (
+                  <div className="group relative flex gap-5 py-4">
+                    {/* Timeline connector */}
+                    {index !== activitiesResponse.activities.length - 1 && (
+                      <div className="absolute bottom-0 left-5 top-12 w-px bg-slate-200" />
+                    )}
+
+                    {/* Timeline icon */}
+                    <div className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-bold ring-4 ring-white ${iconColor}`}>
+                      {icon}
+                    </div>
+
+                    {/* Activity content */}
+                    <div className="min-w-0 flex-1 pb-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-semibold text-slate-800 group-hover:text-blue-600">
+                          {eventTitle}
+                        </h3>
+
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                          failed
+                            ? "bg-red-50 text-red-600"
+                            : completed
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-blue-50 text-blue-700"
+                        }`}>
+                          {activity.action.replace("_", " ")}
+                        </span>
+                      </div>
+
+                      <p className="mt-1 text-sm text-slate-600">
+                        {activity.description}
+                      </p>
+
+                      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                        <span className="capitalize">
+                          {activity.category}
+                        </span>
+                        <span>·</span>
+                        <span>
+                          {new Date(activity.created_at).toLocaleString("en-GB")}
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            );
+                );
 
-            return (
-              <div key={activity.id}>
-                {activity.document_id ? (
-                  <Link href={`/documents/${activity.document_id}`}>
-                    {content}
-                  </Link>
-                ) : (
-                  content
-                )}
-              </div>
-            );
-          })}
-
-          {activitiesResponse.activities.length === 0 && (
-            <div className="px-6 py-10 text-center text-sm text-slate-500">
-              No recent activity yet.
+                return (
+                  <div key={activity.id}>
+                    {activity.document_id ? (
+                      <Link
+                        href={`/documents/${activity.document_id}`}
+                        className="block rounded-lg transition-colors hover:bg-slate-50"
+                      >
+                        {content}
+                      </Link>
+                    ) : (
+                      content
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="py-10 text-center">
+              <div className="text-3xl">📋</div>
+              <p className="mt-3 text-sm font-medium text-slate-700">
+                No recent activity
+              </p>
+              <p className="mt-1 text-xs text-slate-400">
+                Your account activity will appear here.
+              </p>
             </div>
           )}
         </div>
       </section>
+
 
 
 
