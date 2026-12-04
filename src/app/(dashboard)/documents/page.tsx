@@ -16,6 +16,7 @@ export default async function DocumentsPage({ searchParams }: {
   const params = await searchParams;
 
 
+
   const data = await getDocuments({
     search: params.search ?? "",
     document_type: params.document_type ?? "",
@@ -23,6 +24,32 @@ export default async function DocumentsPage({ searchParams }: {
     skip: Number(params.skip ?? 0),
     limit: 20,
   });
+
+
+  const limit = 20;
+  const currentPage = Math.floor(Number(params.skip ?? 0) / limit) + 1;
+  const totalPages = Math.ceil(data.total / limit);
+
+  const previousSkip = Math.max(0, (currentPage - 2) * limit);
+  const nextSkip = currentPage * limit;
+
+  const hasPrevious = currentPage > 1;
+  const hasNext = currentPage < totalPages;
+
+
+  const createPageUrl = (skip: number) => {
+    const query = new URLSearchParams();
+
+    if (params.search) query.set("search", params.search);
+    if (params.document_type) query.set("document_type", params.document_type);
+    if (params.status) query.set("status", params.status);
+
+    query.set("skip", String(skip));
+
+    return `/documents?${query.toString()}`;
+  };
+
+
 
   return (
     <div>
@@ -182,6 +209,39 @@ export default async function DocumentsPage({ searchParams }: {
             </table>
           </div>
         )}
+      </div>
+
+      <div className="mt-5 flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4">
+        <p className="text-sm text-slate-500">
+          Page {currentPage} of {totalPages || 1}
+          <span className="ml-2">
+            ({data.total} documents)
+          </span>
+        </p>
+
+        <div className="flex gap-2">
+          <Link
+            href={createPageUrl(previousSkip)}
+            aria-disabled={!hasPrevious}
+            className={`rounded-lg border px-4 py-2 text-sm font-medium ${hasPrevious
+                ? "border-slate-300 text-slate-700 hover:bg-slate-50"
+                : "pointer-events-none border-slate-200 text-slate-300"
+              }`}
+          >
+            Previous
+          </Link>
+
+          <Link
+            href={createPageUrl(nextSkip)}
+            aria-disabled={!hasNext}
+            className={`rounded-lg border px-4 py-2 text-sm font-medium ${hasNext
+                ? "border-slate-300 text-slate-700 hover:bg-slate-50"
+                : "pointer-events-none border-slate-200 text-slate-300"
+              }`}
+          >
+            Next
+          </Link>
+        </div>
       </div>
     </div>
   );
