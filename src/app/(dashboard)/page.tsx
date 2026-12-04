@@ -1,20 +1,73 @@
-const stats = [
-  { title: "Total Documents", value: "128", change: "+12 this month" },
-  { title: "Processed Documents", value: "96", change: "75% completion" },
-  { title: "AI Analyses", value: "84", change: "+8 this week" },
-];
 
-const recentDocuments = [
-  { name: "Blood Test Report.pdf", type: "Laboratory Report", date: "Dec 02, 2026", status: "Processed" },
-  { name: "Discharge Summary.pdf", type: "Medical Report", date: "Dec 01, 2026", status: "Processed" },
-  { name: "Prescription.pdf", type: "Prescription", date: "Nov 29, 2026", status: "Pending" },
-  { name: "MRI Results.pdf", type: "Imaging Report", date: "Nov 28, 2026", status: "Processed" },
-];
+import Link from "next/link";
+import { getDocuments } from "@/lib/documents";
 
-export default function Home() {
+export default async function Home() {
+  const [
+    allDocuments,
+    processedDocuments,
+    pendingDocuments,
+    processingDocuments,
+    extractionFailedDocuments,
+    aiFailedDocuments,
+  ] = await Promise.all([
+    getDocuments({ limit: 5 }),
+    getDocuments({ status: "processed", limit: 1 }),
+    getDocuments({ status: "uploaded", limit: 1 }),
+    getDocuments({ status: "processing", limit: 1 }),
+    getDocuments({ status: "extraction_failed", limit: 1 }),
+    getDocuments({ status: "ai_failed", limit: 1 }),
+  ]);
+
+  const failedCount = extractionFailedDocuments.total + aiFailedDocuments.total;
+
+  const stats = [
+    {
+      title: "Total Documents",
+      value: allDocuments.total,
+      change: "All uploaded documents",
+      color: "bg-emerald-50 text-emerald-700",
+    },
+    {
+      title: "Processed Documents",
+      value: processedDocuments.total,
+      change: allDocuments.total > 0
+        ? `${Math.round((processedDocuments.total / allDocuments.total) * 100)}% completion`
+        : "No documents yet",
+
+      color: "bg-emerald-50 text-emerald-700",
+    },
+    {
+      title: "AI Analyses",
+      value: processedDocuments.total,
+      change: "Successfully analysed documents",
+      color: "bg-violet-50 text-violet-700",
+
+    },
+    {
+      title: "Pending",
+      value: pendingDocuments.total,
+      change: "Waiting for processing",
+      color: "bg-amber-50 text-amber-700",
+    },
+    {
+      title: "Processing",
+      value: processingDocuments.total,
+      change: "Currently being processed",
+      color: "bg-sky-50 text-sky-700",
+    },
+    {
+      title: "Failed",
+      value: failedCount,
+      change: "Documents requiring attention",
+      color: "bg-red-50 text-red-700",
+
+    },
+  ];
+
+
   return (
     <div className="space-y-8">
-      {/* Page Header */}
       <div>
         <h1 className="text-3xl font-bold text-slate-900">
           Dashboard
@@ -25,22 +78,32 @@ export default function Home() {
       </div>
 
       {/* Statistics */}
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {stats.map((stat) => (
           <div
             key={stat.title}
-            className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+            className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg"
           >
-            <p className="text-sm font-medium text-slate-500">
-              {stat.title}
-            </p>
-            <p className="mt-3 text-3xl font-bold text-slate-900">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-slate-500">
+                {stat.title}
+              </p>
+
+              <span className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${stat.color}`}>
+                {stat.title === "Failed" ? "!" : "●"}
+              </span>
+            </div>
+
+            <p className="mt-4 text-3xl font-bold text-slate-900">
               {stat.value}
             </p>
-            <p className="mt-2 text-sm text-emerald-600">
+
+            <p className="mt-2 text-sm text-slate-500">
               {stat.change}
             </p>
           </div>
+
+
         ))}
       </div>
 
@@ -56,12 +119,12 @@ export default function Home() {
             </p>
           </div>
 
-          <a
+          <Link
             href="/documents"
             className="text-sm font-medium text-blue-600 hover:text-blue-700"
           >
             View all
-          </a>
+          </Link>
         </div>
 
         <div className="overflow-x-auto">
@@ -76,30 +139,43 @@ export default function Home() {
             </thead>
 
             <tbody className="divide-y divide-slate-100">
-              {recentDocuments.map((document) => (
-                <tr key={document.name}>
+              {allDocuments.documents.map((document) => (
+                <tr key={document.id}>
                   <td className="px-6 py-4 font-medium text-slate-800">
-                    {document.name}
-                  </td>
-                  <td className="px-6 py-4 text-slate-500">
-                    {document.type}
-                  </td>
-                  <td className="px-6 py-4 text-slate-500">
-                    {document.date}
-                  </td>
-                  <td className="px-6 py-4">
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-medium ${
-                        document.status === "Processed"
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-amber-50 text-amber-700"
-                      }`}
+                    <Link
+                      href={`/documents/${document.id}`}
+                      className="hover:text-blue-600"
                     >
+                      {document.filename}
+                    </Link>
+                  </td>
+
+                  <td className="px-6 py-4 text-slate-500">
+                    {document.document_type || "Unclassified"}
+                  </td>
+
+                  <td className="px-6 py-4 text-slate-500">
+                    {new Date(document.created_at).toLocaleDateString("en-GB")}
+                  </td>
+
+                  <td className="px-6 py-4">
+                    <span className={`rounded-full px-3 py-1 text-xs font-medium ${document.status === "processed"
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-amber-50 text-amber-700"
+                      }`}>
                       {document.status}
                     </span>
                   </td>
                 </tr>
               ))}
+
+              {allDocuments.documents.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="px-6 py-8 text-center text-slate-500">
+                    No documents uploaded yet.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
