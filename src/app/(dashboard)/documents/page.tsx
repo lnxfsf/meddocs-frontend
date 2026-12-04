@@ -4,7 +4,7 @@ import ProcessButton from "@/components/ProcessButton";
 import Link from "next/link";
 
 
-export default async function DocumentsPage({searchParams}: {
+export default async function DocumentsPage({ searchParams }: {
   searchParams: Promise<{
     search?: string;
     document_type?: string;
@@ -56,6 +56,69 @@ export default async function DocumentsPage({searchParams}: {
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-200 p-5">
           <h2 className="font-semibold">All Documents</h2>
+
+
+
+
+          <h2 className="font-semibold">All Documents</h2>
+
+          <form
+            method="GET"
+            action="/documents"
+            className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-4"
+          >
+            <input
+              type="text"
+              name="search"
+              defaultValue={params.search ?? ""}
+              placeholder="Search filename..."
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+            />
+
+            <select
+              name="document_type"
+              defaultValue={params.document_type ?? ""}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            >
+              <option value="">All document types</option>
+              <option value="Laboratory Report">Laboratory Report</option>
+              <option value="Medical Report">Medical Report</option>
+              <option value="Discharge Summary">Discharge Summary</option>
+              <option value="Prescription">Prescription</option>
+              <option value="Imaging Report">Imaging Report</option>
+              <option value="Other">Other</option>
+            </select>
+
+            <select
+              name="status"
+              defaultValue={params.status ?? ""}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            >
+              <option value="">All statuses</option>
+              <option value="uploaded">Uploaded</option>
+              <option value="processing">Processing</option>
+              <option value="processed">Processed</option>
+              <option value="extraction_failed">Extraction failed</option>
+              <option value="ai_failed">AI failed</option>
+            </select>
+
+            <div className="flex gap-2">
+              <button
+                type="submit"
+                className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              >
+                Filter
+              </button>
+
+              <Link
+                href="/documents"
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+              >
+                Reset
+              </Link>
+            </div>
+          </form>
+
         </div>
 
         {data.documents.length === 0 ? (
