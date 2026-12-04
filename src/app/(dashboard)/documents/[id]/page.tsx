@@ -27,7 +27,7 @@ export default async function DocumentDetailsPage({
   const extractedData = document.extracted_data;
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="p-4 w-full">
       <Link
         href="/documents"
         className="text-sm font-medium text-blue-600 hover:text-blue-700"
@@ -53,7 +53,7 @@ export default async function DocumentDetailsPage({
         </span>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
 
         {/* PDF Preview - Left */}
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -112,36 +112,39 @@ export default async function DocumentDetailsPage({
             />
           </div>
 
+          {/* Patient information */}
+          {extractedData && (
+            <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6">
+              <h2 className="text-lg font-semibold text-slate-900">
+                Extracted Information
+              </h2>
+
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <p className="text-sm text-slate-500">Patient Name</p>
+                  <p className="mt-1 font-medium text-slate-900">
+                    {extractedData.patient_name || "Not available"}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-sm text-slate-500">Document Date</p>
+                  <p className="mt-1 font-medium text-slate-900">
+                    {extractedData.document_date || "Not available"}
+                  </p>
+                </div>
+              </div>
+            </section>
+          )}
+
+
         </div>
       </div>
 
-  
-  
 
-      {/* Patient information */}
-      {extractedData && (
-        <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Extracted Information
-          </h2>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div>
-              <p className="text-sm text-slate-500">Patient Name</p>
-              <p className="mt-1 font-medium text-slate-900">
-                {extractedData.patient_name || "Not available"}
-              </p>
-            </div>
 
-            <div>
-              <p className="text-sm text-slate-500">Document Date</p>
-              <p className="mt-1 font-medium text-slate-900">
-                {extractedData.document_date || "Not available"}
-              </p>
-            </div>
-          </div>
-        </section>
-      )}
+
 
       {/* Laboratory results */}
       {extractedData?.tests && extractedData.tests.length > 0 && (
