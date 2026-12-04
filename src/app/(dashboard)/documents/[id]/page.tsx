@@ -53,6 +53,23 @@ export default async function DocumentDetailsPage({
         </span>
       </div>
 
+      <div className="mb-8 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="border-b border-slate-200 p-5">
+          <h2 className="font-semibold text-slate-900">
+            Original Document
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            View the original uploaded PDF.
+          </p>
+        </div>
+
+        <iframe
+          src={`/api/documents/${encodeURIComponent(document.id)}/file`}
+          className="h-[700px] w-full"
+          title="PDF Preview"
+        />
+      </div>
+
       {/* Document information */}
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <InfoCard
