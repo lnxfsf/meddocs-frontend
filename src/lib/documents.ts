@@ -39,6 +39,8 @@ export type DocumentFilters = {
   search?: string;
   document_type?: string;
   status?: string;
+  sort_by?: "created_at" | "filename";
+  order?: "asc" | "desc";
   skip?: number;
   limit?: number;
 };
@@ -58,6 +60,9 @@ export async function getDocuments(
 
   params.set("skip", String(filters.skip ?? 0));
   params.set("limit", String(filters.limit ?? 20));
+
+  params.set("sort_by", filters.sort_by ?? "created_at");
+  params.set("order", filters.order ?? "desc");
 
   if (filters.search) {
     params.set("search", filters.search);

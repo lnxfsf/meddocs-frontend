@@ -249,7 +249,7 @@ export default async function Home() {
                     )}
 
                     {/* Timeline icon */}
-                    <div className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-bold ring-4 ring-white ${iconColor}`}>
+                    <div className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-bold ring-4 ring-white ${activity.action === "delete" ? "bg-red-100 text-red-600" : iconColor}`}>
                       {icon}
                     </div>
 
@@ -261,7 +261,9 @@ export default async function Home() {
                         </h3>
 
                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                          failed
+                          activity.action === "delete"
+                          ? "bg-red-50 text-red-600"
+                          : failed
                             ? "bg-red-50 text-red-600"
                             : completed
                               ? "bg-emerald-50 text-emerald-700"

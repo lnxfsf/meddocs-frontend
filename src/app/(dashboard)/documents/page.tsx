@@ -2,13 +2,15 @@ import { getDocuments } from "@/lib/documents";
 import DocumentUpload from "@/components/DocumentUpload";
 import ProcessButton from "@/components/ProcessButton";
 import Link from "next/link";
-
+import DeleteButton from "@/components/DeleteButton";
 
 export default async function DocumentsPage({ searchParams }: {
   searchParams: Promise<{
     search?: string;
     document_type?: string;
     status?: string;
+    sort_by?: string;
+    order?: string;
     skip?: string;
   }>;
 }) {
@@ -23,6 +25,8 @@ export default async function DocumentsPage({ searchParams }: {
     status: params.status ?? "",
     skip: Number(params.skip ?? 0),
     limit: 20,
+    sort_by: params.sort_by === "filename" ? "filename" : "created_at",
+    order: params.order === "asc" ? "asc" : "desc",
   });
 
 
@@ -43,12 +47,42 @@ export default async function DocumentsPage({ searchParams }: {
     if (params.search) query.set("search", params.search);
     if (params.document_type) query.set("document_type", params.document_type);
     if (params.status) query.set("status", params.status);
+    if (params.sort_by) query.set("sort_by", params.sort_by);
+    if (params.order) query.set("order", params.order);
+
 
     query.set("skip", String(skip));
 
     return `/documents?${query.toString()}`;
   };
 
+
+  function getStatusStyle(status: string) {
+    switch (status) {
+      case "processed":
+        return "bg-green-50 text-green-700";
+
+      case "processing":
+        return "bg-blue-50 text-blue-700";
+
+      case "uploaded":
+        return "bg-slate-100 text-slate-700";
+
+      case "extracted":
+        return "bg-purple-50 text-purple-700";
+
+      case "extraction_failed":
+      case "ai_failed":
+        return "bg-red-50 text-red-700";
+
+      default:
+        return "bg-slate-100 text-slate-600";
+    }
+  }
+
+  function formatStatus(status: string) {
+    return status.replaceAll("_", " ");
+  }
 
 
   return (
@@ -86,13 +120,10 @@ export default async function DocumentsPage({ searchParams }: {
 
 
 
-
-          <h2 className="font-semibold">All Documents</h2>
-
           <form
             method="GET"
             action="/documents"
-            className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-4"
+            className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-6"
           >
             <input
               type="text"
@@ -129,6 +160,34 @@ export default async function DocumentsPage({ searchParams }: {
               <option value="ai_failed">AI failed</option>
             </select>
 
+
+
+
+
+            <select
+              name="sort_by"
+              defaultValue={params.sort_by ?? "created_at"}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            >
+              <option value="created_at">Date added</option>
+              <option value="filename">Filename</option>
+            </select>
+
+            <select
+              name="order"
+              defaultValue={params.order ?? "desc"}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            >
+              <option value="desc">
+                {params.sort_by === "filename" ? "Z–A" : "Newest first"}
+              </option>
+              <option value="asc">
+                {params.sort_by === "filename" ? "A–Z" : "Oldest first"}
+              </option>
+            </select>
+
+
+
             <div className="flex gap-2">
               <button
                 type="submit"
@@ -150,7 +209,11 @@ export default async function DocumentsPage({ searchParams }: {
 
         {data.documents.length === 0 ? (
           <p className="p-8 text-center text-slate-500">
-            No documents uploaded yet.
+            <p className="p-8 text-center text-slate-500">
+              {params.search || params.document_type || params.status
+                ? "No documents match your filters."
+                : "No documents uploaded yet."}
+            </p>
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -188,8 +251,8 @@ export default async function DocumentsPage({ searchParams }: {
                     </td>
 
                     <td className="px-5 py-4">
-                      <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
-                        {document.status}
+                      <span className={`rounded-full px-3 py-1 text-xs font-medium ${getStatusStyle(document.status)}`}>
+                        {formatStatus(document.status)}
                       </span>
                     </td>
 
@@ -198,10 +261,19 @@ export default async function DocumentsPage({ searchParams }: {
                     </td>
 
                     <td className="px-5 py-4">
-                      <ProcessButton
-                        documentId={document.id}
-                        status={document.status}
-                      />
+
+                      <div className="flex items-center gap-2">
+                        <ProcessButton
+                          documentId={document.id}
+                          status={document.status}
+                        />
+
+                        <DeleteButton
+                          documentId={document.id}
+                          filename={document.filename}
+                        />
+
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -224,8 +296,8 @@ export default async function DocumentsPage({ searchParams }: {
             href={createPageUrl(previousSkip)}
             aria-disabled={!hasPrevious}
             className={`rounded-lg border px-4 py-2 text-sm font-medium ${hasPrevious
-                ? "border-slate-300 text-slate-700 hover:bg-slate-50"
-                : "pointer-events-none border-slate-200 text-slate-300"
+              ? "border-slate-300 text-slate-700 hover:bg-slate-50"
+              : "pointer-events-none border-slate-200 text-slate-300"
               }`}
           >
             Previous
@@ -235,8 +307,8 @@ export default async function DocumentsPage({ searchParams }: {
             href={createPageUrl(nextSkip)}
             aria-disabled={!hasNext}
             className={`rounded-lg border px-4 py-2 text-sm font-medium ${hasNext
-                ? "border-slate-300 text-slate-700 hover:bg-slate-50"
-                : "pointer-events-none border-slate-200 text-slate-300"
+              ? "border-slate-300 text-slate-700 hover:bg-slate-50"
+              : "pointer-events-none border-slate-200 text-slate-300"
               }`}
           >
             Next
