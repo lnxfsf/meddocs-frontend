@@ -3,6 +3,7 @@ import DocumentUpload from "@/components/DocumentUpload";
 import ProcessButton from "@/components/ProcessButton";
 import Link from "next/link";
 import DeleteButton from "@/components/DeleteButton";
+import DocumentsTable from "@/components/DocumentsTable";
 
 export default async function DocumentsPage({ searchParams }: {
   searchParams: Promise<{
@@ -56,33 +57,7 @@ export default async function DocumentsPage({ searchParams }: {
     return `/documents?${query.toString()}`;
   };
 
-
-  function getStatusStyle(status: string) {
-    switch (status) {
-      case "processed":
-        return "bg-green-50 text-green-700";
-
-      case "processing":
-        return "bg-blue-50 text-blue-700";
-
-      case "uploaded":
-        return "bg-slate-100 text-slate-700";
-
-      case "extracted":
-        return "bg-purple-50 text-purple-700";
-
-      case "extraction_failed":
-      case "ai_failed":
-        return "bg-red-50 text-red-700";
-
-      default:
-        return "bg-slate-100 text-slate-600";
-    }
-  }
-
-  function formatStatus(status: string) {
-    return status.replaceAll("_", " ");
-  }
+  
 
 
   return (
@@ -209,77 +184,14 @@ export default async function DocumentsPage({ searchParams }: {
 
         {data.documents.length === 0 ? (
           <p className="p-8 text-center text-slate-500">
-            <p className="p-8 text-center text-slate-500">
+           
               {params.search || params.document_type || params.status
                 ? "No documents match your filters."
                 : "No documents uploaded yet."}
-            </p>
+           
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-slate-500">
-                <tr>
-                  <th className="px-5 py-3 font-medium">Filename</th>
-                  <th className="px-5 py-3 font-medium">Type</th>
-                  <th className="px-5 py-3 font-medium">Pages</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 font-medium">Date</th>
-                  <th className="px-5 py-3 font-medium">Action</th>
-
-                </tr>
-              </thead>
-
-              <tbody className="divide-y divide-slate-100">
-                {data.documents.map((document) => (
-                  <tr key={document.id}>
-                    <td className="px-5 py-4 font-medium text-slate-900">
-                      <Link
-                        href={`/documents/${document.id}`}
-                        className="hover:underline"
-                      >
-                        {document.filename}
-                      </Link>
-                    </td>
-
-                    <td className="px-5 py-4 text-slate-600">
-                      {document.document_type || "Not classified"}
-                    </td>
-
-                    <td className="px-5 py-4 text-slate-600">
-                      {document.total_pages}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <span className={`rounded-full px-3 py-1 text-xs font-medium ${getStatusStyle(document.status)}`}>
-                        {formatStatus(document.status)}
-                      </span>
-                    </td>
-
-                    <td className="px-5 py-4 text-slate-600">
-                      {new Date(document.created_at).toLocaleDateString("en-GB")}
-                    </td>
-
-                    <td className="px-5 py-4">
-
-                      <div className="flex items-center gap-2">
-                        <ProcessButton
-                          documentId={document.id}
-                          status={document.status}
-                        />
-
-                        <DeleteButton
-                          documentId={document.id}
-                          filename={document.filename}
-                        />
-
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DocumentsTable documents={data.documents} />
         )}
       </div>
 
