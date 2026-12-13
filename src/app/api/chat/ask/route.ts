@@ -36,7 +36,7 @@ export async function POST(request: Request) {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question, document_id: body.document_id ?? null, conversation_id: body.conversation_id ?? null }),
         cache: "no-store",
       }
     );
