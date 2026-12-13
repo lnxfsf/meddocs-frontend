@@ -55,7 +55,7 @@ export default function DocumentUpload() {
         Select a PDF medical document (maximum 20 MB).
       </p>
 
-      <div className="mt-5">
+      <div className="mt-5 ">
         <input
           type="file"
           accept=".pdf,application/pdf"

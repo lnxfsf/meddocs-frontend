@@ -201,13 +201,14 @@ export default function ChatClient({
         <button
           onClick={newConversation}
           disabled={loading}
-          className="mb-4 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
+          className="mb-4 w-full flex items-center gap-2 justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
         >
-          + Novi razgovor
+          <img src="/plus.svg" alt="Plus" className="h-4 w-4" />
+          New conversation
         </button>
 
         <h2 className="mb-3 px-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Istorija razgovora
+          Chat history
         </h2>
 
         <div className="flex-1 space-y-1 overflow-y-auto">
@@ -256,7 +257,7 @@ export default function ChatClient({
             MedDocs AI
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Postavite pitanje o vašoj medicinskoj dokumentaciji.
+            Ask a question about your medical records.
           </p>
         </div>
 
@@ -265,7 +266,7 @@ export default function ChatClient({
             htmlFor="document-select"
             className="mb-2 block text-sm font-medium text-slate-700"
           >
-            Pretražuj dokumente
+            Search documents
           </label>
 
           <select
@@ -275,7 +276,7 @@ export default function ChatClient({
             disabled={loading}
             className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:opacity-60"
           >
-            <option value="">Svi dokumenti</option>
+            <option value="">All documents</option>
 
             {documents.map((document) => (
               <option key={document.id} value={document.id}>
@@ -293,12 +294,12 @@ export default function ChatClient({
               </div>
 
               <h2 className="text-lg font-medium text-slate-800">
-                Kako mogu pomoći?
+                How can I help?
               </h2>
 
               <p className="mt-2 max-w-md text-sm text-slate-500">
-                Pitajte me o rezultatima analiza, datumima,
-                vrijednostima i informacijama iz vaših dokumenata.
+                Ask me about your test results, dates,
+                values and information from your documents.
               </p>
             </div>
           )}
@@ -347,7 +348,7 @@ export default function ChatClient({
           {loading && (
             <div className="flex justify-start">
               <div className="rounded-2xl bg-slate-100 px-4 py-3 text-sm text-slate-500">
-                MedDocs AI razmišlja...
+                MedDocs AI is thinking...
               </div>
             </div>
           )}
@@ -362,7 +363,7 @@ export default function ChatClient({
             type="text"
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
-            placeholder="Npr. Koja je vrijednost hemoglobina?"
+            placeholder="e.g., What is the hemoglobin value?"
             maxLength={2000}
             disabled={loading}
             className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:opacity-60"

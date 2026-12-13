@@ -30,9 +30,16 @@ export default async function DocumentDetailsPage({
     <div className="p-4 w-full">
       <Link
         href="/documents"
-        className="text-sm font-medium text-blue-600 hover:text-blue-700"
+        className="group inline-flex items-center  rounded-lg px-3 py-2 text-sm font-medium text-slate-500 transition-all hover:bg-slate-100 hover:text-slate-700"
+
       >
-        ← Back to Documents
+
+        <img
+          src="/back.svg"
+          alt=""
+          className="h-4 w-8 transition-transform group-hover:-translate-x-1"
+        />
+        Back to Documents
       </Link>
 
       {/* Document header */}
