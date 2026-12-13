@@ -3,21 +3,39 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import LogoutButton from "./LogoutButton";
 
 type SidebarProps = {
   email: string;
 };
 
-const navigation = [
-  { name: "Dashboard", href: "/", icon: "◫" },
-  { name: "Documents", href: "/documents", icon: "▤" },
-  { name: "AI Analysis", href: "/analysis", icon: "✦" },
-  { name: "Settings", href: "/settings", icon: "⚙" },
+const sections = [
+  {
+    title: "WORKSPACE",
+    items: [
+      { name: "Dashboard", href: "/", icon: "◫" },
+      { name: "Documents", href: "/documents", icon: "▤" },
+    ],
+  },
+  {
+    title: "AI INTELLIGENCE",
+    items: [
+      { name: "AI Analysis", href: "/analysis", icon: "✦" },
+      { name: "AI Chat", href: "/chat", icon: "◉" },
+    ],
+  },
+  {
+    title: "SYSTEM",
+    items: [
+      { name: "Settings", href: "/settings", icon: "⚙" },
+    ],
+  },
 ];
 
 export default function Sidebar({ email }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const pathname = usePathname();
 
   return (
     <aside
@@ -25,6 +43,7 @@ export default function Sidebar({ email }: SidebarProps) {
         collapsed ? "w-[72px]" : "w-64"
       }`}
     >
+      {/* Logo */}
       <div className="flex items-center justify-between">
         {!collapsed && (
           <h1 className="text-xl font-bold text-blue-700">
@@ -48,23 +67,47 @@ export default function Sidebar({ email }: SidebarProps) {
         </p>
       )}
 
-      <nav className="mt-10 flex flex-col gap-2">
-        {navigation.map((item) => (
-          <Link
-            key={item.name}
-            href={item.href}
-            title={collapsed ? item.name : undefined}
-            className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-700 ${
-              collapsed ? "justify-center" : ""
-            }`}
-          >
-            <span className="text-lg">{item.icon}</span>
+      {/* Navigation */}
+      <nav className="mt-10 flex flex-col gap-7">
+        {sections.map((section) => (
+          <div key={section.title}>
+            {!collapsed && (
+              <p className="mb-3 px-3 text-[10px] font-semibold tracking-widest text-slate-400">
+                {section.title}
+              </p>
+            )}
 
-            {!collapsed && <span>{item.name}</span>}
-          </Link>
+            <div className="flex flex-col gap-1">
+              {section.items.map((item) => {
+                const active =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname === item.href ||
+                      pathname.startsWith(`${item.href}/`);
+
+                return (
+                  <Link
+                    key={item.name}
+                    href={item.href}
+                    title={collapsed ? item.name : undefined}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition ${
+                      active
+                        ? "bg-blue-50 text-blue-700"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    } ${collapsed ? "justify-center" : ""}`}
+                  >
+                    <span className="text-lg">{item.icon}</span>
+
+                    {!collapsed && <span>{item.name}</span>}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
         ))}
       </nav>
 
+      {/* User section */}
       <div className="mt-auto border-t border-slate-200 pt-5">
         {!collapsed && (
           <>
