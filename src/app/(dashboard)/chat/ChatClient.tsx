@@ -194,7 +194,7 @@ export default function ChatClient({
   }
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-80px)] max-w-7xl gap-5 px-4 py-6">
+    <div className="mx-auto flex h-[calc(100vh-80px)] max-w-7xl gap-5 ">
 
       {/* Conversation history */}
       <aside className="hidden w-64 shrink-0 flex-col rounded-xl border border-slate-200 bg-white p-3 md:flex">
