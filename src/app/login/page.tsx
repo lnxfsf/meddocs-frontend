@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+
 
 export default function LoginPage() {
   const router = useRouter();
@@ -97,6 +99,19 @@ export default function LoginPage() {
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
+
+
+        <div className="mt-6 text-center text-sm text-slate-500">
+          Don't have an account?{" "}
+          <Link
+            href="/register"
+            className="font-semibold text-blue-600 transition hover:text-blue-700"
+          >
+            Create account
+          </Link>
+        </div>
+
+
 
         <p className="mt-6 text-center text-xs text-slate-400">
           MedDocs AI · Intelligent Medical Document Management
