@@ -3,7 +3,6 @@ import Link from "next/link";
 import { getDocuments } from "@/lib/documents";
 import { getActivities } from "@/lib/activities";
 
-
 export default async function Home() {
   const [
     allDocuments,

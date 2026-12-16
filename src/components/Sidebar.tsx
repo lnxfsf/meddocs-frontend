@@ -14,7 +14,7 @@ const sections = [
   {
     title: "WORKSPACE",
     items: [
-      { name: "Dashboard", href: "/", icon: "◫" },
+      { name: "Dashboard", href: "/dashboard", icon: "◫" },
       { name: "Documents", href: "/documents", icon: "▤" },
     ],
   },
